@@ -5,6 +5,19 @@
 #define RBP_OP_INFO 0x5
 #define true 1
 
+// UDRL Compliance Definitions
+#if defined _M_X64
+#define REFLECTIVEDLLINJECTION_VIA_LOADREMOTELIBRARYR
+#define REFLECTIVEDLLINJECTION_CUSTOM_DLLMAIN
+#define WIN_X64
+#elif defined _M_IX86
+#define REFLECTIVEDLLINJECTION_VIA_LOADREMOTELIBRARYR
+#define REFLECTIVEDLLINJECTION_CUSTOM_DLLMAIN
+#define WIN_X86
+#endif
+
+#define DLLEXPORT __declspec(dllexport)
+
 
 typedef struct Spoof_Struct
 {
@@ -256,9 +269,20 @@ typedef enum _MEMORY_INFORMATION_CLASS {
   MemoryBasicInformation
 } MEMORY_INFORMATION_CLASS;
 
+// UDRL Entry Point - Cobalt Strike Compatible
+#ifdef REFLECTIVEDLLINJECTION_VIA_LOADREMOTELIBRARYR
+DLLEXPORT ULONG_PTR WINAPI ReflectiveLoader( LPVOID lpParameter );
+#else
+DLLEXPORT ULONG_PTR WINAPI ReflectiveLoader( VOID );
+#endif
+
+// Internal loader function (renamed from BokuLoader)
+static PVOID BokuLoader_Internal(PVOID raw_beaconBase);
+
+// Helper to calculate beacon base from caller
+static PVOID calculate_beacon_base_from_caller(VOID);
 
 PVOID Setup();
-PVOID BokuLoader();
 VOID checkObfuscate(Dll * raw_beacon_dll_struct);
 VOID checkUseRWX(Dll * raw_beacon_dll_struct);
 PVOID returnRDI();
